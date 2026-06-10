@@ -12,7 +12,7 @@ import { useConnectionStore } from "@/stores/connectionStore";
 import { useDatabaseOptions } from "@/composables/useDatabaseOptions";
 import { useSchemaOptions } from "@/composables/useSchemaOptions";
 import { connectionIconType } from "@/lib/connectionPresentation";
-import { formatDatabaseLabel, isDefaultDatabase } from "@/lib/defaultDatabase";
+import { editorDatabaseSelectOptions, formatDatabaseLabel, isDefaultDatabase } from "@/lib/defaultDatabase";
 import { connectionDisplayName } from "@/lib/tabPresentation";
 import { isSingleDatabase } from "@/lib/databaseCapabilities";
 import { hexToRgba } from "@/lib/color";
@@ -49,9 +49,9 @@ const activeDatabaseOptions = computed(() => {
   const connection = props.activeConnection;
   return connection ? (databaseOptions.value[connection.id] ?? []) : [];
 });
-
 const connectionOptionIds = computed(() => connectionStore.connections.map((connection) => connection.id));
 const activeDatabaseValue = computed(() => props.activeTab.database || "");
+const selectableDatabaseOptions = computed(() => editorDatabaseSelectOptions(props.activeConnection, activeDatabaseOptions.value, activeDatabaseValue.value));
 const activeConnectionValue = computed(() => props.activeConnection?.id || "");
 const activeSchemaValue = computed(() => props.activeTab.schema || "");
 const isSingleDb = computed(() => isSingleDatabase(props.activeConnection?.db_type));
@@ -206,7 +206,7 @@ function connectionById(connectionId: string): ConnectionConfig | undefined {
         <Database class="h-3.5 w-3.5 shrink-0" />
         <SearchableSelect
           :model-value="activeDatabaseValue"
-          :options="activeDatabaseOptions.length ? activeDatabaseOptions : activeDatabaseValue ? [activeDatabaseValue] : []"
+          :options="selectableDatabaseOptions"
           :placeholder="t('editor.selectDatabase')"
           :search-placeholder="t('editor.searchDatabase')"
           :empty-text="t('grid.noSearchResults')"

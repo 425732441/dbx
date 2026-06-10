@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { TREE_SCHEMA_DEFAULT_DATABASE_SELECT_VALUE, decodeSelectableDatabaseValue, encodeSelectableDatabaseValue, formatDatabaseLabel, isDefaultDatabase, resolveDefaultDatabase } from "../../apps/desktop/src/lib/defaultDatabase.ts";
+import { TREE_SCHEMA_DEFAULT_DATABASE_SELECT_VALUE, decodeSelectableDatabaseValue, editorDatabaseSelectOptions, encodeSelectableDatabaseValue, formatDatabaseLabel, isDefaultDatabase, resolveDefaultDatabase } from "../../apps/desktop/src/lib/defaultDatabase.ts";
 
 test("优先使用连接上已保存的默认数据库", () => {
   assert.equal(resolveDefaultDatabase({ database: "analytics" }, ["app", "analytics"]), "analytics");
@@ -41,4 +41,21 @@ test("数据库标签复用默认库显示语义", () => {
     "analytics",
   );
   assert.equal(formatDatabaseLabel({ db_type: "redis" }, "3", { defaultDatabase: "Default", noDatabase: "No database selected" }), "db3");
+});
+
+test("编辑器数据库选项允许普通多数据库连接取消选择数据库", () => {
+  assert.deepEqual(editorDatabaseSelectOptions({ db_type: "mysql" }, ["app", "analytics"], "analytics"), ["", "app", "analytics"]);
+});
+
+test("编辑器数据库选项在列表未加载时保留当前数据库且允许取消选择", () => {
+  assert.deepEqual(editorDatabaseSelectOptions({ db_type: "mysql" }, [], "app"), ["", "app"]);
+});
+
+test("编辑器数据库选项保留 tree-schema 默认数据库语义", () => {
+  assert.deepEqual(editorDatabaseSelectOptions({ db_type: "saphana" }, [""], ""), [""]);
+});
+
+test("编辑器数据库选项不改变专用数据库选择语义", () => {
+  assert.deepEqual(editorDatabaseSelectOptions({ db_type: "mongodb" }, ["admin"], "admin"), ["admin"]);
+  assert.deepEqual(editorDatabaseSelectOptions({ db_type: "redis" }, ["0", "1"], "0"), ["0", "1"]);
 });

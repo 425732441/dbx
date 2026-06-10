@@ -7,6 +7,14 @@ export function resolveDefaultDatabase(connection: Pick<ConnectionConfig, "datab
   return connection.database || options[0] || "";
 }
 
+export function editorDatabaseSelectOptions(connection: Pick<ConnectionConfig, "db_type"> | undefined, options: string[], activeDatabase: string): string[] {
+  const baseOptions = options.length ? options : activeDatabase ? [activeDatabase] : [];
+  if (!connection || usesTreeSchemaMode(connection.db_type) || connection.db_type === "mongodb" || connection.db_type === "redis") {
+    return baseOptions;
+  }
+  return baseOptions.includes("") ? baseOptions : ["", ...baseOptions];
+}
+
 export function isTreeSchemaDefaultDatabase(dbType: DatabaseType | undefined, database: string): boolean {
   return database === "" && usesTreeSchemaMode(dbType);
 }
